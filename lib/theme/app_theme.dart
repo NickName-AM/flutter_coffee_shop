@@ -1,0 +1,22 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_coffee_shop/theme/app_pallete.dart';
+import 'package:google_fonts/google_fonts.dart';
+
+class AppTheme {
+  static final lightThemeMode = ThemeData().copyWith(
+    scaffoldBackgroundColor: AppPallete.white,
+    appBarTheme: AppBarTheme(
+      backgroundColor: AppPallete.white,
+      titleTextStyle: GoogleFonts.inter(
+        color: Colors.black,
+        fontSize: 28,
+        fontWeight: FontWeight.bold,
+      ),
+    ),
+    chipTheme: ChipThemeData(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      side: BorderSide.none,
+    ),
+    textTheme: GoogleFonts.interTextTheme(ThemeData.light().textTheme),
+  );
+}
