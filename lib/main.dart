@@ -1,21 +1,17 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_coffee_shop/pages/main_page.dart';
-import 'package:flutter_coffee_shop/theme/app_theme.dart';
+import 'package:flutter_coffee_shop/app.dart';
+import 'package:flutter_coffee_shop/data/providers.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
-void main() {
-  runApp(const MyApp());
-}
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final prefs = await SharedPreferences.getInstance();
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      title: 'Kaffe',
-      theme: AppTheme.lightThemeMode,
-      home: MainPage(),
-    );
-  }
+  runApp(
+    ProviderScope(
+      overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+      child: const KaffeApp(),
+    ),
+  );
 }

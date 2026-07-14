@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_coffee_shop/theme/app_pallete.dart';
+import 'package:flutter_coffee_shop/core/theme/app_pallete.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class AppTheme {
@@ -8,7 +8,7 @@ class AppTheme {
     appBarTheme: AppBarTheme(
       backgroundColor: AppPallete.white,
       titleTextStyle: GoogleFonts.inter(
-        color: Colors.black,
+        color: AppPallete.black,
         fontSize: 28,
         fontWeight: FontWeight.bold,
       ),
