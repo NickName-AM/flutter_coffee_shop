@@ -15,8 +15,11 @@ class HomePage extends ConsumerStatefulWidget {
   ConsumerState<HomePage> createState() => _HomePageState();
 }
 
-class _HomePageState extends ConsumerState<HomePage> {
+class _HomePageState extends ConsumerState<HomePage>
+    with SingleTickerProviderStateMixin {
   late final TextEditingController _searchController;
+  late final AnimationController _headerController;
+  late final Animation<double> _headerAnimation;
 
   @override
   void initState() {
@@ -24,12 +27,58 @@ class _HomePageState extends ConsumerState<HomePage> {
     _searchController = TextEditingController(
       text: ref.read(searchQueryProvider),
     );
+    _headerController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 250),
+      value: 1,
+    );
+    _headerAnimation = CurvedAnimation(
+      parent: _headerController,
+      curve: Curves.easeInOut,
+    );
   }
 
   @override
   void dispose() {
     _searchController.dispose();
+    _headerController.dispose();
     super.dispose();
+  }
+
+  /// How many pixels of downward scroll it takes to fully collapse the header.
+  static const _collapseRange = 200.0;
+
+  bool _onScrollNotification(ScrollNotification notification) {
+    final metrics = notification.metrics;
+    if (metrics.axis != Axis.vertical) return false;
+    if (notification is ScrollUpdateNotification) {
+      final delta = notification.scrollDelta ?? 0;
+      if (delta > 0) {
+        // Ignore the bounce-back from a top overscroll, which would
+        // otherwise re-collapse the header right after it expanded.
+        if (metrics.pixels <= metrics.minScrollExtent) return false;
+        _headerController.stop();
+        _headerController.value = (_headerController.value -
+                delta / _collapseRange)
+            .clamp(0.0, 1.0);
+      } else if (delta < 0) {
+        // Ignore the bounce-back from a bottom overscroll, which would
+        // otherwise re-expand the header at the end of the list.
+        if (metrics.pixels >= metrics.maxScrollExtent) return false;
+        _headerController.forward();
+      }
+    } else if (notification is ScrollEndNotification) {
+      // Snap a drag-released header to the nearest state, but never fight
+      // an expand/collapse animation that is already running.
+      if (!_headerController.isAnimating &&
+          _headerController.value > 0 &&
+          _headerController.value < 1) {
+        _headerController.value > 0.5
+            ? _headerController.forward()
+            : _headerController.reverse();
+      }
+    }
+    return false;
   }
 
   @override
@@ -44,51 +93,63 @@ class _HomePageState extends ConsumerState<HomePage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Column(
+            SizeTransition(
+              sizeFactor: _headerAnimation,
+              axisAlignment: -1,
+              child: FadeTransition(
+                opacity: _headerAnimation,
+                child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Icon(
-                          Icons.waving_hand,
-                          color: AppPallete.yellow,
-                          size: 18,
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                const Icon(
+                                  Icons.waving_hand,
+                                  color: AppPallete.yellow,
+                                  size: 18,
+                                ),
+                                const SizedBox(width: 5),
+                                Text("Hi ${profile.name}"),
+                              ],
+                            ),
+                            Text(
+                              "Let's do order.",
+                              style: textTheme.titleMedium!.copyWith(
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ],
                         ),
-                        const SizedBox(width: 5),
-                        Text("Hi ${profile.name}"),
+                        ClipOval(
+                          child: Image.asset(
+                            profile.avatarAsset,
+                            width: 50,
+                            height: 50,
+                            fit: BoxFit.cover,
+                          ),
+                        ),
                       ],
                     ),
-                    Text(
-                      "Let's do order.",
-                      style: textTheme.titleMedium!.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
+                    const SizedBox(height: 15),
+                    SearchBox(
+                      controller: _searchController,
+                      hintText: 'Search coffee, flavor...',
+                      onChanged: (value) =>
+                          ref.read(searchQueryProvider.notifier).state = value,
                     ),
+                    const SizedBox(height: 25),
+                    const CategoryChips(),
+                    const SizedBox(height: 15),
                   ],
                 ),
-                ClipOval(
-                  child: Image.asset(
-                    profile.avatarAsset,
-                    width: 50,
-                    height: 50,
-                    fit: BoxFit.cover,
-                  ),
-                ),
-              ],
+              ),
             ),
-            const SizedBox(height: 15),
-            SearchBox(
-              controller: _searchController,
-              hintText: 'Search coffee, flavor...',
-              onChanged: (value) =>
-                  ref.read(searchQueryProvider.notifier).state = value,
-            ),
-            const SizedBox(height: 25),
-            const CategoryChips(),
-            const SizedBox(height: 15),
             Expanded(
               child: filteredMenu.when(
                 loading: () =>
@@ -98,15 +159,18 @@ class _HomePageState extends ConsumerState<HomePage> {
                 ),
                 data: (coffees) => coffees.isEmpty
                     ? const _EmptyMenu()
-                    : ListView.builder(
-                        padding: const EdgeInsets.only(bottom: 90),
-                        itemCount: coffees.length,
-                        itemBuilder: (context, index) => GestureDetector(
-                          onTap: () => Navigator.push(
-                            context,
-                            CoffeeDetailPage.route(coffees[index]),
+                    : NotificationListener<ScrollNotification>(
+                        onNotification: _onScrollNotification,
+                        child: ListView.builder(
+                          padding: const EdgeInsets.only(bottom: 90),
+                          itemCount: coffees.length,
+                          itemBuilder: (context, index) => GestureDetector(
+                            onTap: () => Navigator.push(
+                              context,
+                              CoffeeDetailPage.route(coffees[index]),
+                            ),
+                            child: CoffeeCard(coffee: coffees[index]),
                           ),
-                          child: CoffeeCard(coffee: coffees[index]),
                         ),
                       ),
               ),
