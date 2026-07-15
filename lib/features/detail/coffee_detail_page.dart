@@ -32,6 +32,9 @@ class _CoffeeDetailPageState extends ConsumerState<CoffeeDetailPage> {
           '${widget.coffee.name} (${_size.label}) x$_quantity added to cart',
         ),
         duration: const Duration(seconds: 2),
+        behavior: SnackBarBehavior.floating,
+        // Keep clear of the floating bottom nav bar.
+        margin: const EdgeInsets.only(left: 20, right: 20, bottom: 100),
       ),
     );
     Navigator.pop(context);

@@ -11,7 +11,7 @@ void main() {
   testWidgets('full order journey', (tester) async {
     await app.main();
     await tester.pumpAndSettle();
-    final pause = () => Future<void>.delayed(const Duration(seconds: 2));
+    Future<void> pause() => Future<void>.delayed(const Duration(seconds: 2));
 
     // Home renders the menu.
     expect(find.text('Strawberry Frappuccino'), findsOneWidget);
@@ -48,12 +48,15 @@ void main() {
     await pause();
     await tester.tap(find.text('Add to Cart'));
     await tester.pumpAndSettle();
+    // Real-time wait for the confirmation SnackBar to expire.
+    await Future<void>.delayed(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
 
     // Go to cart tab (3rd icon), checkout.
     await tester.tap(find.byIcon(Icons.shopping_cart_outlined));
     await tester.pumpAndSettle();
     expect(find.text('My Cart'), findsOneWidget);
-    expect(find.text('Espresso Macchiato'), findsOneWidget);
+    expect(find.text('Caramel Cappuccino'), findsOneWidget);
     await pause();
     await tester.tap(find.text('Checkout'));
     await tester.pumpAndSettle();
@@ -68,14 +71,14 @@ void main() {
     // Favorites tab shows the hearted coffee.
     await tester.tap(find.byIcon(Icons.favorite_border_rounded));
     await tester.pumpAndSettle();
-    expect(find.text('Espresso Macchiato'), findsOneWidget);
+    expect(find.text('Caramel Cappuccino'), findsOneWidget);
     await pause();
 
     // Profile tab shows the order in history.
     await tester.tap(find.byIcon(Icons.person_outline_rounded));
     await tester.pumpAndSettle();
-    expect(find.textContaining('2x Espresso Macchiato'), findsOneWidget);
-    expect(find.text(r'$24.00'), findsOneWidget);
+    expect(find.textContaining('2x Caramel Cappuccino'), findsOneWidget);
+    expect(find.text(r'$40.80'), findsOneWidget);
     await pause();
   });
 }

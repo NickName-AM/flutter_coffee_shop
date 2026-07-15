@@ -1,0 +1,72 @@
+# ==============================================================================
+# Flutter / Dart Core
+# ==============================================================================
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+build/
+
+# ==============================================================================
+# Android Specifics
+# ==============================================================================
+android/local.properties
+android/.gradle/
+android/app/src/main/res/generated/
+android/app/google-services.json
+*.apk
+*.apks
+*.aab
+
+# ==============================================================================
+# iOS / macOS Specifics
+# ==============================================================================
+ios/Flutter/Generated.xcconfig
+ios/Flutter/flutter_export_environment.sh
+ios/Flutter/App.framework
+ios/Flutter/Flutter.framework
+ios/Flutter/Flutter.podspec
+ios/Pods/
+ios/.symlinks/
+
+macOS/Flutter/GeneratedPluginRegistrant.app
+macOS/Flutter/Generated.xcconfig
+macOS/Flutter/flutter_export_environment.sh
+macOS/Pods/
+macOS/.symlinks/
+
+# Xcode user settings
+*.xcworkspace
+xcuserdata/
+           
+# ==============================================================================
+# Desktop Platforms (Linux / Windows / Web)
+# ==============================================================================
+linux/flutter/ephemeral/
+windows/flutter/ephemeral/
+.web_plugin_caches/
+
+# ==============================================================================
+# IDEs & Editors (VS Code, IntelliJ, Android Studio)
+# ==============================================================================
+.idea/
+.vscode/
+*.iml
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.swp
+
+# ==============================================================================
+# OS Junk & Environment Secrets
+# ==============================================================================
+.DS_Store
+.DS_Store?
+._*
+Thumbs.db
+desktop.ini
+.env
+.env.*
