@@ -3,7 +3,9 @@ import 'package:flutter_coffee_shop/data/coffee_repository.dart';
 import 'package:flutter_coffee_shop/data/favorites_repository.dart';
 import 'package:flutter_coffee_shop/data/order_repository.dart';
 import 'package:flutter_coffee_shop/data/profile_repository.dart';
+import 'package:flutter_coffee_shop/data/rewards_repository.dart';
 import 'package:flutter_coffee_shop/models/coffee.dart';
+import 'package:flutter_coffee_shop/models/store.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -35,6 +37,27 @@ final profileRepositoryProvider = Provider<ProfileRepository>(
   (ref) => SharedPrefsProfileRepository(ref.watch(sharedPreferencesProvider)),
 );
 
+final rewardsRepositoryProvider = Provider<RewardsRepository>(
+  (ref) => SharedPrefsRewardsRepository(ref.watch(sharedPreferencesProvider)),
+);
+
 final menuProvider = FutureProvider<List<Coffee>>(
   (ref) => ref.watch(coffeeRepositoryProvider).getMenu(),
+);
+
+final storesProvider = Provider<List<Store>>(
+  (ref) => const [
+    Store(
+      id: 'riverside',
+      name: 'Kaffe Riverside',
+      distanceMiles: 0.3,
+      readyMinutes: 8,
+    ),
+    Store(
+      id: 'old_town',
+      name: 'Kaffe Old Town',
+      distanceMiles: 1.1,
+      readyMinutes: 12,
+    ),
+  ],
 );

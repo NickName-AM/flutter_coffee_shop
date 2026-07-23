@@ -4,7 +4,8 @@ import 'package:flutter_coffee_shop/core/widgets/search_box.dart';
 import 'package:flutter_coffee_shop/features/detail/coffee_detail_page.dart';
 import 'package:flutter_coffee_shop/features/home/providers/home_providers.dart';
 import 'package:flutter_coffee_shop/features/home/widgets/category_chips.dart';
-import 'package:flutter_coffee_shop/features/home/widgets/coffee_card.dart';
+import 'package:flutter_coffee_shop/features/home/widgets/coffee_grid_card.dart';
+import 'package:flutter_coffee_shop/features/home/widgets/featured_coffee_card.dart';
 import 'package:flutter_coffee_shop/features/profile/providers/profile_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -89,7 +90,7 @@ class _HomePageState extends ConsumerState<HomePage>
 
     return SafeArea(
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
+        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -119,7 +120,7 @@ class _HomePageState extends ConsumerState<HomePage>
                               ],
                             ),
                             Text(
-                              "Let's do order.",
+                              "Let's order.",
                               style: textTheme.titleMedium!.copyWith(
                                 fontWeight: FontWeight.bold,
                               ),
@@ -161,16 +162,49 @@ class _HomePageState extends ConsumerState<HomePage>
                     ? const _EmptyMenu()
                     : NotificationListener<ScrollNotification>(
                         onNotification: _onScrollNotification,
-                        child: ListView.builder(
-                          padding: const EdgeInsets.only(bottom: 90),
-                          itemCount: coffees.length,
-                          itemBuilder: (context, index) => GestureDetector(
-                            onTap: () => Navigator.push(
-                              context,
-                              CoffeeDetailPage.route(coffees[index]),
+                        child: CustomScrollView(
+                          slivers: [
+                            SliverToBoxAdapter(
+                              child: GestureDetector(
+                                onTap: () => Navigator.push(
+                                  context,
+                                  CoffeeDetailPage.route(coffees.first),
+                                ),
+                                child: FeaturedCoffeeCard(
+                                  coffee: coffees.first,
+                                ),
+                              ),
                             ),
-                            child: CoffeeCard(coffee: coffees[index]),
-                          ),
+                            SliverPadding(
+                              padding: const EdgeInsets.only(
+                                top: 14,
+                                bottom: 110,
+                              ),
+                              sliver: SliverGrid(
+                                gridDelegate:
+                                    const SliverGridDelegateWithFixedCrossAxisCount(
+                                      crossAxisCount: 2,
+                                      mainAxisSpacing: 12,
+                                      crossAxisSpacing: 12,
+                                      mainAxisExtent: 168,
+                                    ),
+                                delegate: SliverChildBuilderDelegate(
+                                  childCount: coffees.length - 1,
+                                  (context, index) => GestureDetector(
+                                    onTap: () => Navigator.push(
+                                      context,
+                                      CoffeeDetailPage.route(
+                                        coffees[index + 1],
+                                      ),
+                                    ),
+                                    child: CoffeeGridCard(
+                                      coffee: coffees[index + 1],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
               ),

@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_coffee_shop/core/theme/app_pallete.dart';
 import 'package:flutter_coffee_shop/core/utils/formatters.dart';
 import 'package:flutter_coffee_shop/data/providers.dart';
-import 'package:flutter_coffee_shop/features/cart/checkout_sheet.dart';
 import 'package:flutter_coffee_shop/features/cart/providers/cart_provider.dart';
+import 'package:flutter_coffee_shop/features/checkout/checkout_page.dart';
 import 'package:flutter_coffee_shop/models/cart_item.dart';
 import 'package:flutter_coffee_shop/models/coffee.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -20,7 +20,7 @@ class CartPage extends ConsumerWidget {
 
     return SafeArea(
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
+        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -77,9 +77,12 @@ class _CartLine extends ConsumerWidget {
     final notifier = ref.read(cartProvider.notifier);
 
     return Dismissible(
-      key: ValueKey('${item.coffeeId}-${item.size.name}'),
+      key: ValueKey(
+        '${item.coffeeId}-${item.size.name}-${item.temperature.name}-'
+        '${item.milk.name}-${item.shots}',
+      ),
       direction: DismissDirection.endToStart,
-      onDismissed: (_) => notifier.remove(item.coffeeId, item.size),
+      onDismissed: (_) => notifier.remove(item),
       background: Container(
         alignment: Alignment.centerRight,
         padding: const EdgeInsets.only(right: 20),
@@ -123,7 +126,14 @@ class _CartLine extends ConsumerWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    'Size ${item.size.label} · ${formatPrice(coffee.priceFor(item.size))}',
+                    'Size ${item.size.label} · ${item.customizationLabel}',
+                    style: textTheme.bodySmall!.copyWith(
+                      color: AppPallete.grey,
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  Text(
+                    formatPrice(item.unitPrice(coffee)),
                     style: textTheme.bodySmall!.copyWith(
                       color: AppPallete.grey,
                     ),
@@ -135,11 +145,8 @@ class _CartLine extends ConsumerWidget {
               children: [
                 _StepButton(
                   icon: Icons.remove,
-                  onTap: () => notifier.updateQuantity(
-                    item.coffeeId,
-                    item.size,
-                    item.quantity - 1,
-                  ),
+                  onTap: () =>
+                      notifier.updateQuantity(item, item.quantity - 1),
                 ),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 10),
@@ -152,11 +159,8 @@ class _CartLine extends ConsumerWidget {
                 ),
                 _StepButton(
                   icon: Icons.add,
-                  onTap: () => notifier.updateQuantity(
-                    item.coffeeId,
-                    item.size,
-                    item.quantity + 1,
-                  ),
+                  onTap: () =>
+                      notifier.updateQuantity(item, item.quantity + 1),
                 ),
               ],
             ),
@@ -201,11 +205,11 @@ class _CheckoutBar extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
 
     return GestureDetector(
-      onTap: () => showCheckoutSheet(context),
+      onTap: () => Navigator.push(context, CheckoutPage.route()),
       child: Container(
         padding: const EdgeInsets.only(left: 20, right: 5, top: 5, bottom: 5),
         decoration: BoxDecoration(
-          color: AppPallete.black,
+          color: AppPallete.navBlack,
           borderRadius: BorderRadius.circular(35),
         ),
         height: 70,

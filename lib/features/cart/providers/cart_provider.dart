@@ -7,36 +7,48 @@ class CartNotifier extends Notifier<List<CartItem>> {
   @override
   List<CartItem> build() => ref.watch(cartRepositoryProvider).load();
 
-  void add(String coffeeId, CoffeeSize size, int quantity) {
-    final index = state.indexWhere((item) => item.matches(coffeeId, size));
+  void add(
+    String coffeeId,
+    CoffeeSize size,
+    int quantity, {
+    CoffeeTemperature temperature = CoffeeTemperature.hot,
+    MilkOption milk = MilkOption.whole,
+    int shots = 1,
+  }) {
+    final line = CartItem(
+      coffeeId: coffeeId,
+      size: size,
+      quantity: quantity,
+      temperature: temperature,
+      milk: milk,
+      shots: shots,
+    );
+    final index = state.indexWhere((item) => item.sameLine(line));
     if (index >= 0) {
       final merged = state[index].copyWith(
         quantity: state[index].quantity + quantity,
       );
       state = [...state]..[index] = merged;
     } else {
-      state = [
-        ...state,
-        CartItem(coffeeId: coffeeId, size: size, quantity: quantity),
-      ];
+      state = [...state, line];
     }
     _persist();
   }
 
-  void updateQuantity(String coffeeId, CoffeeSize size, int quantity) {
+  void updateQuantity(CartItem line, int quantity) {
     if (quantity <= 0) {
-      remove(coffeeId, size);
+      remove(line);
       return;
     }
     state = [
       for (final item in state)
-        item.matches(coffeeId, size) ? item.copyWith(quantity: quantity) : item,
+        item.sameLine(line) ? item.copyWith(quantity: quantity) : item,
     ];
     _persist();
   }
 
-  void remove(String coffeeId, CoffeeSize size) {
-    state = state.where((item) => !item.matches(coffeeId, size)).toList();
+  void remove(CartItem line) {
+    state = state.where((item) => !item.sameLine(line)).toList();
     _persist();
   }
 
@@ -68,6 +80,6 @@ final cartTotalProvider = Provider<double>((ref) {
   return cart.fold(0, (total, item) {
     final coffee = menu.where((coffee) => coffee.id == item.coffeeId);
     if (coffee.isEmpty) return total;
-    return total + coffee.first.priceFor(item.size) * item.quantity;
+    return total + item.unitPrice(coffee.first) * item.quantity;
   });
 });

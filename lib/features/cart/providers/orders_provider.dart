@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter_coffee_shop/data/providers.dart';
 import 'package:flutter_coffee_shop/models/cart_item.dart';
 import 'package:flutter_coffee_shop/models/coffee.dart';
@@ -10,7 +12,17 @@ class OrdersNotifier extends Notifier<List<Order>> {
 
   /// Snapshots the cart against the menu into an immutable order.
   /// Cart lines whose coffee is missing from the menu are skipped.
-  Order placeOrder(List<CartItem> cart, List<Coffee> menu) {
+  /// Tax and tip are applied to the discounted subtotal; stars are earned
+  /// one per discounted dollar.
+  Order placeOrder(
+    List<CartItem> cart,
+    List<Coffee> menu, {
+    String storeName = '',
+    int readyMinutes = 0,
+    double taxRate = 0,
+    double tipRate = 0,
+    double discount = 0,
+  }) {
     final lines = <OrderLine>[];
     for (final item in cart) {
       final matches = menu.where((coffee) => coffee.id == item.coffeeId);
@@ -20,16 +32,32 @@ class OrdersNotifier extends Notifier<List<Order>> {
           coffeeName: matches.first.name,
           size: item.size,
           quantity: item.quantity,
-          unitPrice: matches.first.priceFor(item.size),
+          unitPrice: item.unitPrice(matches.first),
+          customization: item.customizationLabel,
         ),
       );
     }
+
+    final subtotal = lines.fold(0.0, (total, line) => total + line.lineTotal);
+    final discounted = max(0.0, subtotal - discount);
+    final tax = discounted * taxRate;
+    final tip = discounted * tipRate;
 
     final order = Order(
       id: 'ORD-${DateTime.now().millisecondsSinceEpoch}',
       placedAt: DateTime.now(),
       lines: lines,
-      total: lines.fold(0, (total, line) => total + line.lineTotal),
+      subtotal: subtotal,
+      discount: min(discount, subtotal),
+      tax: tax,
+      tip: tip,
+      total: discounted + tax + tip,
+      status: 'confirmed',
+      storeName: storeName,
+      readyBy: readyMinutes > 0
+          ? DateTime.now().add(Duration(minutes: readyMinutes))
+          : null,
+      starsEarned: discounted.floor(),
     );
 
     state = [order, ...state];

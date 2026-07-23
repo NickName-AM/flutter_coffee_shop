@@ -23,6 +23,30 @@ enum CoffeeSize {
   final double multiplier;
 }
 
+enum CoffeeTemperature {
+  hot('Hot'),
+  iced('Iced');
+
+  const CoffeeTemperature(this.label);
+
+  final String label;
+}
+
+enum MilkOption {
+  whole('Whole', 0),
+  oat('Oat', 0.80),
+  almond('Almond', 0),
+  skim('Skim', 0);
+
+  const MilkOption(this.label, this.surcharge);
+
+  final String label;
+  final double surcharge;
+}
+
+/// Price of each espresso shot beyond the one included in the drink.
+const double extraShotPrice = 1.00;
+
 class Coffee {
   final String id;
   final String name;
@@ -47,6 +71,10 @@ class Coffee {
   });
 
   double priceFor(CoffeeSize size) => basePrice * size.multiplier;
+
+  /// Price added by picking [size] instead of the smallest size.
+  double sizeDelta(CoffeeSize size) =>
+      basePrice * (size.multiplier - CoffeeSize.s.multiplier);
 
   @override
   bool operator ==(Object other) => other is Coffee && other.id == id;

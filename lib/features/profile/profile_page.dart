@@ -3,6 +3,8 @@ import 'package:flutter_coffee_shop/core/theme/app_pallete.dart';
 import 'package:flutter_coffee_shop/core/utils/formatters.dart';
 import 'package:flutter_coffee_shop/features/cart/providers/orders_provider.dart';
 import 'package:flutter_coffee_shop/features/profile/providers/profile_provider.dart';
+import 'package:flutter_coffee_shop/features/rewards/providers/rewards_provider.dart';
+import 'package:flutter_coffee_shop/features/rewards/rewards_page.dart';
 import 'package:flutter_coffee_shop/models/order.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -60,6 +62,7 @@ class ProfilePage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final profile = ref.watch(profileProvider);
     final orders = ref.watch(ordersProvider);
+    final stars = ref.watch(starsProvider);
     final textTheme = Theme.of(context).textTheme;
 
     return SafeArea(
@@ -110,6 +113,57 @@ class ProfilePage extends ConsumerWidget {
                 icon: const Icon(Icons.edit_outlined),
               ),
             ],
+          ),
+
+          const SizedBox(height: 20),
+
+          // Rewards entry
+          GestureDetector(
+            onTap: () => Navigator.push(context, RewardsPage.route()),
+            child: Container(
+              padding: const EdgeInsets.symmetric(
+                vertical: 14,
+                horizontal: 16,
+              ),
+              decoration: BoxDecoration(
+                color: AppPallete.ink,
+                borderRadius: BorderRadius.circular(18),
+              ),
+              child: Row(
+                children: [
+                  const Text(
+                    '★',
+                    style: TextStyle(fontSize: 20, color: AppPallete.bgYellow),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Kaffe Rewards',
+                          style: textTheme.titleSmall!.copyWith(
+                            color: AppPallete.white,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        Text(
+                          '$stars ★ · ${stars >= goldThreshold ? 'Gold' : 'Silver'}',
+                          style: textTheme.bodySmall!.copyWith(
+                            color: AppPallete.mediumGrey,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const Icon(
+                    Icons.chevron_right,
+                    color: AppPallete.white,
+                    size: 20,
+                  ),
+                ],
+              ),
+            ),
           ),
 
           const SizedBox(height: 30),

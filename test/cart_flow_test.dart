@@ -34,10 +34,12 @@ void main() {
     await tester.tap(find.text('Checkout'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Place order'));
+    // Full checkout page: subtotal 16.00 + 8.5% tax + default 15% tip.
+    expect(find.text(r'Pay $19.76'), findsOneWidget);
+    await tester.tap(find.textContaining('Pay '));
     await tester.pumpAndSettle();
 
-    expect(find.text('Order placed!'), findsOneWidget);
+    expect(find.text('Order confirmed'), findsOneWidget);
     expect(container.read(cartProvider), isEmpty);
 
     // Order landed in history and survived via prefs.

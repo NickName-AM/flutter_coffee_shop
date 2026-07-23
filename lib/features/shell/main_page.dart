@@ -39,13 +39,13 @@ class _MainPageState extends ConsumerState<MainPage> {
           // Bottom nav bar
           Positioned(
             bottom: 20,
-            right: 10,
-            left: 10,
+            right: 14,
+            left: 14,
             child: Container(
-              padding: const EdgeInsets.symmetric(vertical: 20),
+              padding: const EdgeInsets.symmetric(vertical: 10),
               decoration: BoxDecoration(
-                color: AppPallete.black,
-                borderRadius: BorderRadius.circular(30),
+                color: AppPallete.navBlack,
+                borderRadius: BorderRadius.circular(26),
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -54,18 +54,21 @@ class _MainPageState extends ConsumerState<MainPage> {
                     isSelected: _selectedIndex == 0,
                     selectedIcon: Icons.home_rounded,
                     unselectedIcon: Icons.home_outlined,
+                    label: 'Home',
                     onTap: () => setState(() => _selectedIndex = 0),
                   ),
                   _NavIcon(
                     isSelected: _selectedIndex == 1,
                     selectedIcon: Icons.favorite_rounded,
                     unselectedIcon: Icons.favorite_border_rounded,
+                    label: 'Favorites',
                     onTap: () => setState(() => _selectedIndex = 1),
                   ),
                   _NavIcon(
                     isSelected: _selectedIndex == 2,
                     selectedIcon: Icons.shopping_cart_rounded,
                     unselectedIcon: Icons.shopping_cart_outlined,
+                    label: 'Cart',
                     badgeCount: cartCount,
                     onTap: () => setState(() => _selectedIndex = 2),
                   ),
@@ -73,6 +76,7 @@ class _MainPageState extends ConsumerState<MainPage> {
                     isSelected: _selectedIndex == 3,
                     selectedIcon: Icons.person_rounded,
                     unselectedIcon: Icons.person_outline_rounded,
+                    label: 'Profile',
                     onTap: () => setState(() => _selectedIndex = 3),
                   ),
                 ],
@@ -89,6 +93,7 @@ class _NavIcon extends StatelessWidget {
   final bool isSelected;
   final IconData selectedIcon;
   final IconData unselectedIcon;
+  final String label;
   final VoidCallback onTap;
   final int badgeCount;
 
@@ -96,28 +101,45 @@ class _NavIcon extends StatelessWidget {
     required this.isSelected,
     required this.selectedIcon,
     required this.unselectedIcon,
+    required this.label,
     required this.onTap,
     this.badgeCount = 0,
   });
 
   @override
   Widget build(BuildContext context) {
+    final color = isSelected ? AppPallete.white : AppPallete.navInactive;
     final icon = Icon(
       isSelected ? selectedIcon : unselectedIcon,
-      color: isSelected ? AppPallete.white : AppPallete.grey,
+      color: color,
       size: 22,
     );
 
     return GestureDetector(
       onTap: onTap,
-      child: badgeCount > 0
-          ? Badge.count(
-              count: badgeCount,
-              backgroundColor: AppPallete.yellow,
-              textColor: AppPallete.black,
-              child: icon,
-            )
-          : icon,
+      behavior: HitTestBehavior.opaque,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          badgeCount > 0
+              ? Badge.count(
+                  count: badgeCount,
+                  backgroundColor: AppPallete.bgYellow,
+                  textColor: AppPallete.ink,
+                  child: icon,
+                )
+              : icon,
+          const SizedBox(height: 4),
+          Text(
+            label,
+            style: TextStyle(
+              color: color,
+              fontSize: 9,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

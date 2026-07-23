@@ -2,8 +2,17 @@
 
 ## Demo Images
 <p align="center">
-<img src="demo/1.jpg" width="200" />
-<img src="demo/2.jpg" width="200" />
+<img src="demo/8.png" width="200" />
+<img src="demo/4.png" width="200" />
+<img src="demo/3.png" width="200" />
+<img src="demo/0.png" width="200" />
+<img src="demo/5.png" width="200" />
+<img src="demo/10.png" width="200" />
+<img src="demo/1.png" width="200" />
+<img src="demo/2.png" width="200" />
+<img src="demo/7.png" width="200" />
+<img src="demo/9.png" width="200" />
+<img src="demo/6.png" width="200" />
 </p>
 
 

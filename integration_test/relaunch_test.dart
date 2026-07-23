@@ -25,16 +25,16 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Add to Cart'));
       await tester.pumpAndSettle();
-      // Real-time wait for the SnackBar to expire.
+      // Real-time wait for the notice to expire.
       await Future<void>.delayed(const Duration(seconds: 3));
       await tester.pumpAndSettle();
       await tester.tap(find.byIcon(Icons.shopping_cart_outlined));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Checkout'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Place order'));
+      await tester.tap(find.textContaining('Pay '));
       await tester.pumpAndSettle();
-      expect(find.text('Order placed!'), findsOneWidget);
+      expect(find.text('Order confirmed'), findsOneWidget);
       debugPrint('PERSISTENCE_CHECK: SEEDED');
     } else {
       expect(find.textContaining('1x Strawberry Frappuccino'), findsWidgets);

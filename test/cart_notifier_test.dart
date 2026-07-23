@@ -38,13 +38,26 @@ void main() {
     expect(container.read(cartProvider), hasLength(2));
   });
 
+  test('same coffee customized differently is a separate line', () async {
+    final container = await makeContainer();
+    final cart = container.read(cartProvider.notifier);
+
+    cart.add('esp_single', CoffeeSize.l, 1);
+    cart.add('esp_single', CoffeeSize.l, 1, milk: MilkOption.oat);
+    cart.add('esp_single', CoffeeSize.l, 1, milk: MilkOption.oat);
+
+    final state = container.read(cartProvider);
+    expect(state, hasLength(2));
+    expect(state.last.quantity, 2);
+  });
+
   test('updateQuantity to zero removes the line; clear empties cart',
       () async {
     final container = await makeContainer();
     final cart = container.read(cartProvider.notifier);
 
     cart.add('esp_single', CoffeeSize.l, 2);
-    cart.updateQuantity('esp_single', CoffeeSize.l, 0);
+    cart.updateQuantity(container.read(cartProvider).first, 0);
     expect(container.read(cartProvider), isEmpty);
 
     cart.add('latte_iced', CoffeeSize.m, 1);
@@ -65,6 +78,22 @@ void main() {
 
     expect(container.read(cartTotalProvider), closeTo(24.0, 0.001));
     expect(container.read(cartCountProvider), 3);
+  });
+
+  test('cart total includes milk and extra-shot surcharges', () async {
+    final container = await makeContainer();
+    // Espresso L 8.00 + oat 0.80 + 2 extra shots 2.00 = 10.80.
+    container.read(cartProvider.notifier).add(
+      'esp_single',
+      CoffeeSize.l,
+      1,
+      milk: MilkOption.oat,
+      shots: 3,
+    );
+
+    await container.read(menuProvider.future);
+
+    expect(container.read(cartTotalProvider), closeTo(10.80, 0.001));
   });
 
   test('cart persists through the repository across containers', () async {

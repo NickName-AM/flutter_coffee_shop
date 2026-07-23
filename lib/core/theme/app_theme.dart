@@ -7,8 +7,8 @@ class AppTheme {
     scaffoldBackgroundColor: AppPallete.white,
     appBarTheme: AppBarTheme(
       backgroundColor: AppPallete.white,
-      titleTextStyle: GoogleFonts.inter(
-        color: AppPallete.black,
+      titleTextStyle: GoogleFonts.poppins(
+        color: AppPallete.ink,
         fontSize: 28,
         fontWeight: FontWeight.bold,
       ),
@@ -17,6 +17,6 @@ class AppTheme {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       side: BorderSide.none,
     ),
-    textTheme: GoogleFonts.interTextTheme(ThemeData.light().textTheme),
+    textTheme: GoogleFonts.poppinsTextTheme(ThemeData.light().textTheme),
   );
 }
