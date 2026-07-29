@@ -1,21 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_coffee_shop/core/theme/app_pallete.dart';
 import 'package:flutter_coffee_shop/core/utils/formatters.dart';
-import 'package:flutter_coffee_shop/features/favorites/providers/favorites_provider.dart';
+import 'package:flutter_coffee_shop/core/widgets/favorite_button.dart';
 import 'package:flutter_coffee_shop/models/coffee.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Large hero card for the first coffee of the filtered menu.
-class FeaturedCoffeeCard extends ConsumerWidget {
+class FeaturedCoffeeCard extends StatelessWidget {
   final Coffee coffee;
 
   const FeaturedCoffeeCard({super.key, required this.coffee});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final isFavorite = ref.watch(
-      favoritesProvider.select((ids) => ids.contains(coffee.id)),
-    );
+  Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
 
     return Container(
@@ -64,24 +60,7 @@ class FeaturedCoffeeCard extends ConsumerWidget {
           Positioned(
             top: 16,
             right: 16,
-            child: GestureDetector(
-              onTap: () =>
-                  ref.read(favoritesProvider.notifier).toggle(coffee.id),
-              child: Container(
-                width: 36,
-                height: 36,
-                alignment: Alignment.center,
-                decoration: const BoxDecoration(
-                  color: AppPallete.white,
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  isFavorite ? Icons.favorite : Icons.favorite_border,
-                  size: 18,
-                  color: isFavorite ? AppPallete.danger : AppPallete.ink,
-                ),
-              ),
-            ),
+            child: FavoriteButton(coffeeId: coffee.id, coffeeName: coffee.name),
           ),
           Positioned(
             top: 60,

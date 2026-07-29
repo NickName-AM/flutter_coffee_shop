@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_coffee_shop/core/theme/app_pallete.dart';
 import 'package:flutter_coffee_shop/core/utils/formatters.dart';
 import 'package:flutter_coffee_shop/core/widgets/app_notice.dart';
+import 'package:flutter_coffee_shop/core/widgets/favorite_button.dart';
+import 'package:flutter_coffee_shop/core/widgets/liquid_segmented_control.dart';
 import 'package:flutter_coffee_shop/core/widgets/screen_header.dart';
 import 'package:flutter_coffee_shop/features/cart/providers/cart_provider.dart';
 import 'package:flutter_coffee_shop/models/coffee.dart';
@@ -74,20 +76,35 @@ class _CoffeeDetailPageState extends ConsumerState<CoffeeDetailPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Center(
-                      child: Container(
-                        width: 168,
-                        height: 168,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: widget.coffee.backgroundColor,
-                          shape: BoxShape.circle,
+                    Stack(
+                      children: [
+                        Center(
+                          child: Container(
+                            width: 168,
+                            height: 168,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: widget.coffee.backgroundColor,
+                              shape: BoxShape.circle,
+                            ),
+                            child: Image.asset(
+                              widget.coffee.imagePath,
+                              height: 150,
+                            ),
+                          ),
                         ),
-                        child: Image.asset(
-                          widget.coffee.imagePath,
-                          height: 150,
+                        Positioned(
+                          top: 8,
+                          right: 0,
+                          child: FavoriteButton(
+                            coffeeId: widget.coffee.id,
+                            coffeeName: widget.coffee.name,
+                            size: 40,
+                            background: AppPallete.lightGrey,
+                            border: AppPallete.outline,
+                          ),
                         ),
-                      ),
+                      ],
                     ),
                     const SizedBox(height: 14),
                     Row(
@@ -113,7 +130,7 @@ class _CoffeeDetailPageState extends ConsumerState<CoffeeDetailPage> {
                     ),
                     const SizedBox(height: 16),
                     const _SectionLabel('TEMPERATURE'),
-                    _SegmentedControl(
+                    LiquidSegmentedControl(
                       options: CoffeeTemperature.values
                           .map((temperature) => temperature.label)
                           .toList(),
@@ -309,66 +326,6 @@ class _SectionLabel extends StatelessWidget {
   }
 }
 
-class _SegmentedControl extends StatelessWidget {
-  final List<String> options;
-  final int selectedIndex;
-  final ValueChanged<int> onSelected;
-
-  const _SegmentedControl({
-    required this.options,
-    required this.selectedIndex,
-    required this.onSelected,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-
-    return Container(
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        color: AppPallete.surface,
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Row(
-        children: [
-          for (var index = 0; index < options.length; index++)
-            Expanded(
-              child: GestureDetector(
-                onTap: () => onSelected(index),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(vertical: 8),
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: index == selectedIndex ? AppPallete.white : null,
-                    borderRadius: BorderRadius.circular(999),
-                    boxShadow: index == selectedIndex
-                        ? const [
-                            BoxShadow(
-                              color: Color(0x14000000),
-                              blurRadius: 3,
-                              offset: Offset(0, 1),
-                            ),
-                          ]
-                        : null,
-                  ),
-                  child: Text(
-                    options[index],
-                    style: textTheme.labelLarge!.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: index == selectedIndex
-                          ? AppPallete.ink
-                          : AppPallete.textMuted,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
 
 class _ShotStepper extends StatelessWidget {
   static const _maxShots = 4;

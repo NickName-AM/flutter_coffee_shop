@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_coffee_shop/core/theme/app_pallete.dart';
 import 'package:flutter_coffee_shop/core/utils/formatters.dart';
 import 'package:flutter_coffee_shop/core/widgets/app_notice.dart';
+import 'package:flutter_coffee_shop/core/widgets/favorite_button.dart';
 import 'package:flutter_coffee_shop/features/cart/providers/cart_provider.dart';
 import 'package:flutter_coffee_shop/models/coffee.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -37,7 +38,8 @@ class CoffeeGridCard extends ConsumerWidget {
           Positioned(
             left: 13,
             top: 13,
-            right: 13,
+            // Leaves room for the heart in the top-right corner.
+            right: 44,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -75,6 +77,15 @@ class CoffeeGridCard extends ConsumerWidget {
                   fontWeight: FontWeight.bold,
                 ),
               ),
+            ),
+          ),
+          Positioned(
+            right: 10,
+            top: 10,
+            child: FavoriteButton(
+              coffeeId: coffee.id,
+              coffeeName: coffee.name,
+              size: 28,
             ),
           ),
           Positioned(
