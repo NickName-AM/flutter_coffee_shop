@@ -1,6 +1,7 @@
 import 'package:flutter_coffee_shop/data/providers.dart';
 import 'package:flutter_coffee_shop/models/cart_item.dart';
 import 'package:flutter_coffee_shop/models/coffee.dart';
+import 'package:flutter_coffee_shop/models/order.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class CartNotifier extends Notifier<List<CartItem>> {
@@ -55,6 +56,42 @@ class CartNotifier extends Notifier<List<CartItem>> {
   void clear() {
     state = [];
     _persist();
+  }
+
+  /// Re-adds a past order's lines to the cart. Order lines only store the
+  /// drink name, so they are matched back onto the current [menu] by name;
+  /// lines whose coffee is gone are skipped. Returns how many were skipped.
+  int addOrderLines(List<OrderLine> lines, List<Coffee> menu) {
+    final next = [...state];
+    var skipped = 0;
+
+    for (final line in lines) {
+      final matches = menu.where((coffee) => coffee.name == line.coffeeName);
+      if (matches.isEmpty) {
+        skipped++;
+        continue;
+      }
+      final item = CartItem(
+        coffeeId: matches.first.id,
+        size: line.size,
+        quantity: line.quantity,
+      );
+      final index = next.indexWhere((existing) => existing.sameLine(item));
+      if (index >= 0) {
+        next[index] = next[index].copyWith(
+          quantity: next[index].quantity + line.quantity,
+        );
+      } else {
+        next.add(item);
+      }
+    }
+
+    // Nothing matched — leave the cart (and its listeners) untouched.
+    if (skipped == lines.length) return skipped;
+
+    state = next;
+    _persist();
+    return skipped;
   }
 
   void _persist() => ref.read(cartRepositoryProvider).save(state);

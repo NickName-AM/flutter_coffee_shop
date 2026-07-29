@@ -1,61 +1,63 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_coffee_shop/core/theme/app_pallete.dart';
-import 'package:flutter_coffee_shop/core/utils/formatters.dart';
+import 'package:flutter_coffee_shop/core/widgets/app_notice.dart';
+import 'package:flutter_coffee_shop/features/about/about_page.dart';
+import 'package:flutter_coffee_shop/features/auth/providers/auth_provider.dart';
 import 'package:flutter_coffee_shop/features/cart/providers/orders_provider.dart';
+import 'package:flutter_coffee_shop/features/orders/order_history_page.dart';
+import 'package:flutter_coffee_shop/features/profile/edit_profile_page.dart';
 import 'package:flutter_coffee_shop/features/profile/providers/profile_provider.dart';
 import 'package:flutter_coffee_shop/features/rewards/providers/rewards_provider.dart';
 import 'package:flutter_coffee_shop/features/rewards/rewards_page.dart';
-import 'package:flutter_coffee_shop/models/order.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
+
+/// How many orders show inline before the list is capped behind "See all".
+const int inlineOrderLimit = 3;
 
 class ProfilePage extends ConsumerWidget {
   const ProfilePage({super.key});
 
-  Future<void> _editProfile(BuildContext context, WidgetRef ref) async {
-    final profile = ref.read(profileProvider);
-    final nameController = TextEditingController(text: profile.name);
-    final emailController = TextEditingController(text: profile.email);
+  Future<void> _signOut(BuildContext context, WidgetRef ref) async {
+    // The overlay must be grabbed before the dialog's await gap.
+    final overlay = Overlay.of(context, rootOverlay: true);
 
-    final saved = await showDialog<bool>(
+    final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Edit profile'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: nameController,
-              decoration: const InputDecoration(labelText: 'Name'),
-            ),
-            TextField(
-              controller: emailController,
-              decoration: const InputDecoration(labelText: 'Email'),
-              keyboardType: TextInputType.emailAddress,
-            ),
-          ],
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: AppPallete.white,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(24),
+        ),
+        title: const Text('Sign out?'),
+        content: const Text(
+          'Your cart and stars stay on this device — you can sign back in '
+          'any time.',
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text(
+              'Cancel',
+              style: TextStyle(color: AppPallete.textSecondary),
+            ),
           ),
           FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Save'),
+            style: FilledButton.styleFrom(
+              backgroundColor: AppPallete.danger,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(999),
+              ),
+            ),
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Sign out'),
           ),
         ],
       ),
     );
 
-    if (saved == true) {
-      ref.read(profileProvider.notifier).update(
-        name: nameController.text.trim(),
-        email: emailController.text.trim(),
-      );
-    }
-    nameController.dispose();
-    emailController.dispose();
+    if (confirmed != true) return;
+    await ref.read(authControllerProvider.notifier).signOut();
+    showAppNoticeIn(overlay, 'Signed out', icon: Icons.logout_rounded);
   }
 
   @override
@@ -64,6 +66,11 @@ class ProfilePage extends ConsumerWidget {
     final orders = ref.watch(ordersProvider);
     final stars = ref.watch(starsProvider);
     final textTheme = Theme.of(context).textTheme;
+
+    final hasMoreOrders = orders.length > inlineOrderLimit;
+    final inlineOrders = hasMoreOrders
+        ? orders.take(inlineOrderLimit).toList()
+        : orders;
 
     return SafeArea(
       child: ListView(
@@ -86,6 +93,14 @@ class ProfilePage extends ConsumerWidget {
                   width: 64,
                   height: 64,
                   fit: BoxFit.cover,
+                  errorBuilder: (context, error, stack) => const SizedBox(
+                    width: 64,
+                    height: 64,
+                    child: ColoredBox(
+                      color: AppPallete.latteBeige,
+                      child: Icon(Icons.person_rounded, color: AppPallete.ink),
+                    ),
+                  ),
                 ),
               ),
               const SizedBox(width: 15),
@@ -95,12 +110,16 @@ class ProfilePage extends ConsumerWidget {
                   children: [
                     Text(
                       profile.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: textTheme.titleMedium!.copyWith(
                         fontWeight: FontWeight.bold,
                       ),
                     ),
                     Text(
                       profile.email,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: textTheme.bodySmall!.copyWith(
                         color: AppPallete.grey,
                       ),
@@ -109,7 +128,9 @@ class ProfilePage extends ConsumerWidget {
                 ),
               ),
               IconButton(
-                onPressed: () => _editProfile(context, ref),
+                tooltip: 'Edit profile',
+                onPressed: () =>
+                    Navigator.push(context, EditProfilePage.route()),
                 icon: const Icon(Icons.edit_outlined),
               ),
             ],
@@ -167,11 +188,36 @@ class ProfilePage extends ConsumerWidget {
           ),
 
           const SizedBox(height: 30),
-          Text(
-            'Order history',
-            style: textTheme.titleMedium!.copyWith(
-              fontWeight: FontWeight.bold,
-            ),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Order history',
+                  style: textTheme.titleMedium!.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+              if (hasMoreOrders)
+                GestureDetector(
+                  onTap: () =>
+                      Navigator.push(context, OrderHistoryPage.route()),
+                  behavior: HitTestBehavior.opaque,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 4,
+                      horizontal: 2,
+                    ),
+                    child: Text(
+                      'See all (${orders.length})',
+                      style: textTheme.labelLarge!.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: AppPallete.onYellow,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
           ),
           const SizedBox(height: 10),
           if (orders.isEmpty)
@@ -180,7 +226,7 @@ class ProfilePage extends ConsumerWidget {
               style: TextStyle(color: AppPallete.grey),
             )
           else
-            ...orders.map((order) => _OrderTile(order: order)),
+            for (final order in inlineOrders) OrderSummaryTile(order: order),
 
           const SizedBox(height: 30),
           Text(
@@ -189,19 +235,90 @@ class ProfilePage extends ConsumerWidget {
               fontWeight: FontWeight.bold,
             ),
           ),
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: const Text('Notifications'),
-            value: profile.notificationsEnabled,
-            onChanged: (value) => ref
-                .read(profileProvider.notifier)
-                .setNotificationsEnabled(value),
+          const SizedBox(height: 10),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            decoration: BoxDecoration(
+              color: AppPallete.white,
+              border: Border.all(color: AppPallete.hairline),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Column(
+              children: [
+                _SettingsRow(
+                  icon: Icons.notifications_none_rounded,
+                  title: 'Notifications',
+                  subtitle: 'Order updates and star drops',
+                  trailing: Switch(
+                    value: profile.notificationsEnabled,
+                    activeThumbColor: AppPallete.white,
+                    activeTrackColor: AppPallete.ink,
+                    onChanged: (value) => ref
+                        .read(profileProvider.notifier)
+                        .setNotificationsEnabled(value),
+                  ),
+                ),
+                _SettingsRow(
+                  icon: Icons.info_outline_rounded,
+                  title: 'About',
+                  subtitle: 'Kaffe v$appVersion',
+                  isLast: true,
+                  onTap: () => Navigator.push(context, AboutPage.route()),
+                ),
+              ],
+            ),
           ),
-          const ListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text('About'),
-            subtitle: Text('Kaffe v1.0.0'),
-            leading: Icon(Icons.info_outline),
+
+          const SizedBox(height: 14),
+          GestureDetector(
+            onTap: () => _signOut(context, ref),
+            behavior: HitTestBehavior.opaque,
+            child: Container(
+              padding: const EdgeInsets.symmetric(
+                vertical: 14,
+                horizontal: 14,
+              ),
+              decoration: BoxDecoration(
+                color: AppPallete.danger.withValues(alpha: 0.06),
+                border: Border.all(
+                  color: AppPallete.danger.withValues(alpha: 0.22),
+                ),
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    width: 34,
+                    height: 34,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: AppPallete.danger.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(11),
+                    ),
+                    child: const Icon(
+                      Icons.logout_rounded,
+                      size: 18,
+                      color: AppPallete.danger,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      'Sign out',
+                      style: textTheme.titleSmall!.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: AppPallete.danger,
+                      ),
+                    ),
+                  ),
+                  Icon(
+                    Icons.chevron_right,
+                    size: 18,
+                    color: AppPallete.danger.withValues(alpha: 0.6),
+                  ),
+                ],
+              ),
+            ),
           ),
         ],
       ),
@@ -209,48 +326,83 @@ class ProfilePage extends ConsumerWidget {
   }
 }
 
-class _OrderTile extends StatelessWidget {
-  final Order order;
+class _SettingsRow extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String? subtitle;
+  final Widget? trailing;
+  final VoidCallback? onTap;
+  final bool isLast;
 
-  const _OrderTile({required this.order});
+  const _SettingsRow({
+    required this.icon,
+    required this.title,
+    this.subtitle,
+    this.trailing,
+    this.onTap,
+    this.isLast = false,
+  });
 
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
 
-    return Container(
-      padding: const EdgeInsets.all(14),
-      margin: const EdgeInsets.only(bottom: 10),
-      decoration: BoxDecoration(
-        color: AppPallete.lightGrey,
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                DateFormat('MMM d, y · h:mm a').format(order.placedAt),
-                style: textTheme.bodySmall!.copyWith(color: AppPallete.grey),
-              ),
-              Text(
-                formatPrice(order.total),
-                style: textTheme.titleSmall!.copyWith(
-                  fontWeight: FontWeight.bold,
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        decoration: BoxDecoration(
+          border: isLast
+              ? null
+              : const Border(
+                  bottom: BorderSide(color: AppPallete.hairline),
                 ),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 34,
+              height: 34,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: AppPallete.latteBeige,
+                borderRadius: BorderRadius.circular(11),
               ),
-            ],
-          ),
-          const SizedBox(height: 6),
-          ...order.lines.map(
-            (line) => Text(
-              '${line.quantity}x ${line.coffeeName} (${line.size.label})',
-              style: textTheme.bodySmall,
+              child: Icon(icon, size: 18, color: AppPallete.ink),
             ),
-          ),
-        ],
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    overflow: TextOverflow.ellipsis,
+                    style: textTheme.titleSmall!.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  if (subtitle != null)
+                    Text(
+                      subtitle!,
+                      overflow: TextOverflow.ellipsis,
+                      style: textTheme.bodySmall!.copyWith(
+                        color: AppPallete.textMuted,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            trailing ??
+                const Icon(
+                  Icons.chevron_right,
+                  size: 18,
+                  color: AppPallete.textMuted,
+                ),
+          ],
+        ),
       ),
     );
   }
