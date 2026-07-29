@@ -3,6 +3,8 @@ import 'package:flutter_coffee_shop/main.dart' as app;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 
+import '../test/helpers/auth_seed.dart';
+
 /// Drives the store picker and rewards flows:
 /// checkout → edit store → switch store → confirm, then profile → rewards →
 /// scan sheet.
@@ -10,6 +12,8 @@ void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets('drive store picker and rewards', (tester) async {
+    // The AuthGate would otherwise open on the welcome screen.
+    await seedSignedInSession();
     await app.main();
     await tester.pumpAndSettle();
     Future<void> pause() => Future<void>.delayed(const Duration(seconds: 3));

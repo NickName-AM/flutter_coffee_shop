@@ -3,11 +3,11 @@ import 'package:flutter_coffee_shop/features/cart/providers/cart_provider.dart';
 import 'package:flutter_coffee_shop/models/coffee.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+
+import 'helpers/auth_seed.dart';
 
 Future<ProviderContainer> makeContainer() async {
-  SharedPreferences.setMockInitialValues({});
-  final prefs = await SharedPreferences.getInstance();
+  final prefs = await signedInPrefs();
   final container = ProviderContainer(
     overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
   );
@@ -97,8 +97,7 @@ void main() {
   });
 
   test('cart persists through the repository across containers', () async {
-    SharedPreferences.setMockInitialValues({});
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await signedInPrefs();
 
     final first = ProviderContainer(
       overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],

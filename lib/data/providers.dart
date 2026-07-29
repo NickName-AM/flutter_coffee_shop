@@ -1,3 +1,4 @@
+import 'package:flutter_coffee_shop/data/auth_repository.dart';
 import 'package:flutter_coffee_shop/data/cart_repository.dart';
 import 'package:flutter_coffee_shop/data/coffee_repository.dart';
 import 'package:flutter_coffee_shop/data/favorites_repository.dart';
@@ -14,6 +15,10 @@ final sharedPreferencesProvider = Provider<SharedPreferences>(
   (ref) => throw UnimplementedError(
     'sharedPreferencesProvider must be overridden in ProviderScope',
   ),
+);
+
+final authRepositoryProvider = Provider<AuthRepository>(
+  (ref) => SharedPrefsAuthRepository(ref.watch(sharedPreferencesProvider)),
 );
 
 final coffeeRepositoryProvider = Provider<CoffeeRepository>(

@@ -3,12 +3,16 @@ import 'package:flutter_coffee_shop/main.dart' as app;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 
+import '../test/helpers/auth_seed.dart';
+
 /// Run this twice. First run seeds an order; second run must find it at
 /// launch, proving state survives a full app relaunch on the device.
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets('state survives relaunch', (tester) async {
+    // The AuthGate would otherwise open on the welcome screen.
+    await seedSignedInSession();
     await app.main();
     await tester.pumpAndSettle();
 

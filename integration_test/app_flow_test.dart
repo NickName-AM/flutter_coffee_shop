@@ -3,12 +3,16 @@ import 'package:flutter_coffee_shop/main.dart' as app;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 
+import '../test/helpers/auth_seed.dart';
+
 /// Drives the full user journey on a real device/simulator:
 /// search → filter → customize → add to cart → checkout w/ promo → tracking.
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets('full order journey', (tester) async {
+    // The AuthGate would otherwise open on the welcome screen.
+    await seedSignedInSession();
     await app.main();
     await tester.pumpAndSettle();
     Future<void> pause() => Future<void>.delayed(const Duration(seconds: 2));

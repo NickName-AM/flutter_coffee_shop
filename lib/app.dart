@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_coffee_shop/core/theme/app_theme.dart';
-import 'package:flutter_coffee_shop/features/shell/main_page.dart';
+import 'package:flutter_coffee_shop/features/auth/auth_gate.dart';
 
 class KaffeApp extends StatelessWidget {
   const KaffeApp({super.key});
@@ -11,7 +11,7 @@ class KaffeApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       title: 'Kaffe',
       theme: AppTheme.lightThemeMode,
-      home: const MainPage(),
+      home: const AuthGate(),
     );
   }
 }
